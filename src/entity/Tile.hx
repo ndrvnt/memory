@@ -7,6 +7,8 @@ import h2d.Object;
 @:publicFields
 class Tile extends h2d.Object {
 	var tipo:Int = -1;
+	var column:Int;
+	var row:Int;
 	var sprite:h2d.Bitmap;
 	var cover:h2d.Bitmap;
 	var mappa:Mappa;
@@ -16,6 +18,8 @@ class Tile extends h2d.Object {
 	public function new(tipo:Int, X:Int, Y:Int, padre:Mappa) {
 		super();
 		this.tipo = tipo;
+		this.column = Std.int(X / 150);
+		this.row = Std.int(Y / 150);
 		this.padre = padre;
 		this.cover = new h2d.Bitmap(hxd.Res.cover.toTile());
 		this.sprite = this.getSprite();
@@ -25,20 +29,10 @@ class Tile extends h2d.Object {
 		this.x = X;
 		this.y = Y;
 		this.mappa = Mappa.instance;
-
+		this.cover.alpha = 1;
 		var interaction = new h2d.Interactive(150, 150, sprite);
 		interaction.onClick = function(event:hxd.Event) {
 			Myevent.instance.emit('SELEZIONA', this);
-			// if (this.mappa.selezionatoUno != null) {
-			// 	if (this.mappa.selezionatoDue != null) {
-			// 		return;
-			// 	} else {
-			// 		this.mappa.selezionatoDue = this;
-			// 		this.mappa.selezionati();
-			// 	}
-			// } else {
-			// 	this.mappa.selezionatoUno = this;
-			// }
 		}
 	}
 
@@ -79,6 +73,12 @@ class Tile extends h2d.Object {
 				sprite = new h2d.Bitmap(hxd.Res.bear.toTile());
 			case 11:
 				sprite = new h2d.Bitmap(hxd.Res.unipi.toTile());
+			case 12:
+				sprite = new h2d.Bitmap(hxd.Res.ba.toTile());
+			case 13:
+				sprite = new h2d.Bitmap(hxd.Res.italia.toTile());
+			case 14:
+				sprite = new h2d.Bitmap(hxd.Res.vue.toTile());
 			case _:
 				sprite = new h2d.Bitmap(hxd.Res.bau.toTile());
 		}
@@ -91,5 +91,21 @@ class Tile extends h2d.Object {
 		this.sprite = null;
 		this.tipo = -1;
 		this.padre.eliminaFiglio(this);
+	}
+
+	public function nascondi() {
+		this.visible = false;
+		this.cover.alpha = 0.3;
+		this.sprite.alpha = 1;
+	}
+
+	public function cambio(tipo:Int) {
+		trace(this.tipo, "CAMBIO", tipo);
+		this.tipo = tipo;
+		this.sprite.tile = this.getSprite().tile;
+	}
+
+	public function rimetti() {
+		this.visible = true;
 	}
 }
